@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pure Honey — Authenticity Verification</title>
+  <style>
+    :root {
+      --primary: #1f3d2b;
+      --primary-light: #2d5a3f;
+      --accent: #d99b26;
+      --accent-dark: #b67f17;
+      --bg: #fdfaf3;
+      --card: #ffffff;
+      --text: #222923;
+      --muted: #5c685e;
+      --border: #e6dfd1;
+      --success: #1b6e3c;
+      --success-bg: #eaf6ee;
+      --danger: #b42318;
+      --danger-bg: #fef3f2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Navigation */
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: 0.5px;
+    }
+
+    .brand img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+    }
+
+    .logo-fallback {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    nav a {
+      margin-left: 24px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    nav a:hover {
+      color: var(--accent-dark);
+    }
+
+    /* Hero Section */
+    .hero {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 56px 24px 40px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: #f5ebd4;
+      color: var(--accent-dark);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: 2.75rem;
+      line-height: 1.15;
+      color: var(--primary);
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+      max-width: 540px;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      padding: 13px 26px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-light);
+    }
+
+    .hero-logo-box {
+      text-align: center;
+      background: #fff;
+      padding: 28px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(31, 61, 43, 0.06);
+    }
+
+    .hero-logo-box img {
+      max-width: 260px;
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+    }
+
+    .hero-logo-fallback {
+      display: none;
+      padding: 40px 20px;
+      background: var(--bg);
+      border: 2px dashed var(--accent);
+      border-radius: 12px;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Verification Section */
+    .verify-section {
+      max-width: 780px;
+      margin: 24px auto 64px;
+      padding: 0 24px;
+    }
+
+    .verify-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 36px;
+      box-shadow: 0 14px 36px rgba(31, 61, 43, 0.07);
+    }
+
+    .verify-card h2 {
+      color: var(--primary);
+      font-size: 1.75rem;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .verify-card .subtitle {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .qr-banner {
+      display: none;
+      background: #f5ebd4;
+      color: var(--primary);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--primary);
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      background: #fff;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(217, 155, 38, 0.18);
+    }
+
+    .form-group input[readonly] {
+      background: #f4f1ea;
+      color: var(--muted);
+    }
+
+    .verify-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .verify-btn:hover {
+      background: var(--accent-dark);
+    }
+
+    .demo-pills {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .demo-pill {
+      display: inline-block;
+      margin: 6px 4px 0;
+      padding: 4px 10px;
+      background: #f4f1ea;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .demo-pill:hover {
+      border-color: var(--accent);
+    }
+
+    /* Result Cards */
+    #result {
+      margin-top: 28px;
+      display: none;
+    }
+
+    .status-authentic {
+      background: var(--success-bg);
+      border: 1px solid #b7e1c4;
+      color: var(--success);
+      padding: 18px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .status-fake {
+      background: var(--danger-bg);
+      border: 1px solid #fecdca;
+      color: var(--danger);
+      padding: 24px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .detail-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .detail-box span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+    }
+
+    .detail-box strong {
+      color: var(--primary);
+      font-size: 0.98rem;
+    }
+
+    .purity-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .purity-box h3 {
+      color: var(--primary);
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .badge-pass {
+      background: var(--success-bg);
+      color: var(--success);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .feedback-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: #fff;
+    }
+
+    .feedback-box h3 {
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .feedback-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+
+    .feedback-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Info Sections */
+    .section {
+      max-width: 1120px;
+      margin: 0 auto 64px;
+      padding: 0 24px;
+    }
+
+    .section h2 {
+      text-align: center;
+      color: var(--primary);
+      font-size: 2rem;
+      margin-bottom: 32px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .step-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .step-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--primary);
+      color: #e8efe9;
+      padding: 40px 24px;
+      margin-top: 40px;
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .footer-brand img {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #fff;
+      padding: 4px;
+      object-fit: cover;
+    }
+
+    @media (max-width: 768px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hero p {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .form-row,
+      .details-grid,
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+      nav {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand">
+        <img src="logo.png" alt="Pure Honey Logo" onerror="this.style.display='none'; document.getElementById('navFallback').style.display='flex';" />
+        <div id="navFallback" class="logo-fallback">PH</div>
+        <span>PURE HONEY</span>
+      </a>
+      <nav>
+        <a href="#verify">Verify Jar</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#story">Our Story</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div>
+      <span class="hero-badge">100% Raw &amp; Unfiltered • Direct From Local Farmers</span>
+      <h1>Verify Your Pure Honey Jar in Seconds</h1>
+      <p>Every jar of Pure Honey is traceable right back to its harvest date, apiary location, local farmer, and purity lab test results.</p>
+      <a href="#verify" class="btn-primary">Verify a Batch Now</a>
+    </div>
+    <div class="hero-logo-box">
+      <img src="logo.png" alt="Pure Honey Vintage Logo" onerror="this.style.display='none'; document.getElementById('heroFallback').style.display='block';" />
+      <div id="heroFallback" class="hero-logo-fallback">
+        Place <strong>logo.png</strong> in the same folder as <strong>index.html</strong> to display your logo here.
+      </div>
+    </div>
+  </section>
+
+  <!-- Verification Tool -->
+  <section id="verify" class="verify-section">
+    <div class="verify-card">
+      <h2>Check Jar Authenticity</h2>
+      <p class="subtitle">Enter the QR code ID and Batch Number printed on your honey jar label.</p>
+
+      <div id="qrBanner" class="qr-banner"></div>
+
+      <form id="verifyForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="qrInput">QR Code ID</label>
+            <input type="text" id="qrInput" placeholder="e.g. PH-QR-101" required />
+          </div>
+          <div class="form-group">
+            <label for="batchInput">Batch Number</label>
+            <input type="text" id="batchInput" placeholder="e.g. BCH-1042" required />
+          </div>
+        </div>
+        <button type="submit" class="verify-btn">Verify Product</button>
+      </form>
+
+      <div class="demo-pills">
+        Quick test:
+        <span class="demo-pill" onclick="fillDemo('PH-QR-101','BCH-1042')">PH-QR-101 / BCH-1042</span>
+        <span class="demo-pill" onclick="fillDemo('PH-QR-102','BCH-2085')">PH-QR-102 / BCH-2085</span>
+        <span class="demo-pill" onclick="fillDemo('PH-QR-103','BCH-3019')">PH-QR-103 / BCH-3019</span>
+      </div>
+
+      <div id="result"></div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how-it-works" class="section">
+    <h2>How Verification Works</h2>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3>Scan the QR Code</h3>
+        <p>Use your phone camera to scan the unique QR code printed on your Pure Honey jar label.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3>Enter the Batch Number</h3>
+        <p>Type in the batch number printed below the QR code to match it against our harvest records.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3>See Origin &amp; Purity</h3>
+        <p>Instantly view the harvest date, apiary location, farmer name, lab purity results, and customer feedback.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Our Story -->
+  <section id="story" class="section">
+    <div class="verify-card" style="max-width: 900px; margin: 0 auto; text-align: center;">
+      <h2>Direct From Local Farmers</h2>
+      <p style="color: var(--muted); max-width: 720px; margin: 0 auto;">
+        We partner directly with smallholder beekeepers and tribal honey collectors so every jar is raw, unfiltered, and free from sugar syrups. Our QR-and-batch verification ensures complete transparency from hive to home.
+      </p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="logo.png" alt="Pure Honey" onerror="this.style.display='none';" />
+        <div>
+          <h3 style="color:#fff;">PURE HONEY</h3>
+          <p style="font-size:0.9rem; opacity:0.85;">100% Raw &amp; Unfiltered • Small Batch, Apiary Fresh</p>
+        </div>
+      </div>
+      <div style="font-size:0.9rem; opacity:0.9;">
+        <p>Support: hello@purehoney.in</p>
+        <p>&copy; 2026 Pure Honey. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Edit this object to add your real jar QR codes and batch numbers
+    const HONEY_BATCHES = {
+      "PH-QR-101": {
+        batchNo: "BCH-1042",
+        collectedDate: "12 November 2026",
+        location: "Coorg Hills Apiary, Karnataka",
+        farmerName: "Ramesh Gowda",
+        floralSource: "Wild Forest Multifloral",
+        tests: [
+          { parameter: "Moisture Content", result: "17.4% (Max 20%)", status: "PASS" },
+          { parameter: "Sucrose / Added Sugar", result: "1.2% (No C4/C3 Syrup)", status: "PASS" },
+          { parameter: "HMF (Freshness)", result: "8.5 mg/kg (Max 40)", status: "PASS" },
+          { parameter: "Optical Purity Check", result: "Authentic Raw Honey", status: "PASS" }
+        ],
+        reviews: [
+          { name: "Ananya S.", comment: "Rich aroma and thick natural texture. Verified easily!" },
+          { name: "Karthik M.", comment: "Love knowing the exact farmer and harvest date." }
+        ]
+      },
+      "PH-QR-102": {
+        batchNo: "BCH-2085",
+        collectedDate: "28 November 2026",
+        location: "Biligiriranga Hills, Mysore Region",
+        farmerName: "Lakshmi Narayana",
+        floralSource: "Raw Acacia & Wildflower",
+        tests: [
+          { parameter: "Moisture Content", result: "18.1% (Max 20%)", status: "PASS" },
+          { parameter: "Sucrose / Added Sugar", result: "0.9% (No C4/C3 Syrup)", status: "PASS" },
+          { parameter: "HMF (Freshness)", result: "6.2 mg/kg (Max 40)", status: "PASS" },
+          { parameter: "Optical Purity Check", result: "Authentic Raw Honey", status: "PASS" }
+        ],
+        reviews: [
+          { name: "Priya R.", comment: "Light golden color and very smooth taste." }
+        ]
+      },
+      "PH-QR-103": {
+        batchNo: "BCH-3019",
+        collectedDate: "05 December 2026",
+        location: "Sirsi Western Ghats, Karnataka",
+        farmerName: "Manjunath Bhat",
+        floralSource: "Jamun & Forest Blossom",
+        tests: [
+          { parameter: "Moisture Content", result: "17.8% (Max 20%)", status: "PASS" },
+          { parameter: "Sucrose / Added Sugar", result: "1.1% (No C4/C3 Syrup)", status: "PASS" },
+          { parameter: "HMF (Freshness)", result: "7.0 mg/kg (Max 40)", status: "PASS" },
+          { parameter: "Optical Purity Check", result: "Authentic Raw Honey", status: "PASS" }
+        ],
+        reviews: [
+          { name: "Deepak K.", comment: "Genuine forest honey taste, definitely reordering." }
+        ]
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const scannedQr = params.get("qr");
+    const qrInput = document.getElementById("qrInput");
+    const batchInput = document.getElementById("batchInput");
+    const qrBanner = document.getElementById("qrBanner");
+    const resultDiv = document.getElementById("result");
+
+    if (scannedQr) {
+      qrInput.value = scannedQr.trim().toUpperCase();
+      qrInput.readOnly = true;
+      qrBanner.style.display = "block";
+      qrBanner.textContent = "QR Code detected from jar scan: " + qrInput.value + " — Enter your Batch Number below.";
+      document.getElementById("verify").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function fillDemo(qr, batch) {
+      qrInput.readOnly = false;
+      qrInput.value = qr;
+      batchInput.value = batch;
+      qrBanner.style.display = "none";
+      verifyBatch(qr, batch);
+    }
+
+    document.getElementById("verifyForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      verifyBatch(qrInput.value, batchInput.value);
+    });
+
+    function verifyBatch(rawQr, rawBatch) {
+      const qr = rawQr.trim().toUpperCase();
+      const batch = rawBatch.trim().toUpperCase();
+      const record = HONEY_BATCHES[qr];
+
+      resultDiv.style.display = "block";
+
+      if (record && record.batchNo.toUpperCase() === batch) {
+        const storedReviews = JSON.parse(localStorage.getItem("reviews_" + qr) || "[]");
+        const allReviews = [...record.reviews, ...storedReviews];
+
+        const testsHtml = record.tests.map(t => `
+          <tr>
+            <td>${t.parameter}</td>
+            <td>${t.result}</td>
+            <td><span class="badge-pass">${t.status}</span></td>
+          </tr>
+        `).join("");
+
+        const reviewsHtml = allReviews.map(r => `
+          <div class="feedback-item">
+            <strong>${r.name}:</strong> ${r.comment}
+          </div>
+        `).join("");
+
+        resultDiv.innerHTML = `
+          <div class="status-authentic">
+            <strong>&#10004; Authentic Pure Honey Product</strong><br />
+            QR Code <strong>${qr}</strong> matches Batch <strong>${record.batchNo}</strong>.
+          </div>
+
+          <div class="details-grid">
+            <div class="detail-box">
+              <span>Collected Date</span>
+              <strong>${record.collectedDate}</strong>
+            </div>
+            <div class="detail-box">
+              <span>Collected From</span>
+              <strong>${record.location}</strong>
+            </div>
+            <div class="detail-box">
+              <span>Farmer Name</span>
+              <strong>${record.farmerName}</strong>
+            </div>
+          </div>
+
+          <div class="purity-box">
+            <h3>Purity Test Results (${record.floralSource})</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Parameter</th>
+                  <th>Result</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>${testsHtml}</tbody>
+            </table>
+          </div>
+
+          <div class="feedback-box">
+            <h3>Customer Feedback</h3>
+            <div id="reviewsList">${reviewsHtml}</div>
+            <form id="reviewForm" style="margin-top: 14px;">
+              <div class="form-row">
+                <div class="form-group">
+                  <input type="text" id="revName" placeholder="Your name" required />
+                </div>
+                <div class="form-group">
+                  <input type="text" id="revComment" placeholder="Share your feedback on this batch..." required />
+                </div>
+              </div>
+              <button type="submit" class="btn-primary" style="padding: 10px 18px; font-size: 0.9rem;">Submit Feedback</button>
+            </form>
+          </div>
+        `;
+
+        document.getElementById("reviewForm").addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          const name = document.getElementById("revName").value.trim();
+          const comment = document.getElementById("revComment").value.trim();
+          if (!name || !comment) return;
+          const existing = JSON.parse(localStorage.getItem("reviews_" + qr) || "[]");
+          existing.push({ name, comment });
+          localStorage.setItem("reviews_" + qr, JSON.stringify(existing));
+          verifyBatch(qr, batch);
+        });
+      } else {
+        resultDiv.innerHTML = `
+          <div class="status-fake">
+            <h3>&#10006; Not Our Product</h3>
+            <p style="margin-top: 8px;">
+              The QR Code <strong>${qr || "N/A"}</strong> and Batch Number <strong>${batch || "N/A"}</strong> do not match our records.
+              Please double-check the label on your jar or contact support if you suspect a counterfeit product.
+            </p>
+          </div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>
